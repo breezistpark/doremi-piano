@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="도레미 연습">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>도레미 피아노 연습</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff8ec;color:#2d2a4a;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:980px;margin:0 auto;padding:14px 20px}
+h1{font-size:28px;margin:4px 0}h2{font-size:24px;margin:4px 0}p{font-size:18px;margin:6px 0;line-height:1.5}
+button{font:inherit;font-size:18px;font-weight:700;border:0;border-radius:16px;padding:12px 20px;background:#5b54d6;color:#fff;cursor:pointer;touch-action:manipulation}
+button.sub{background:#e9e6fb;color:#3d378f}button.on{background:#ffd34d;color:#2d2a4a}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.center{justify-content:center}
+.panel{background:#fff;border-radius:20px;padding:12px 16px;margin-top:10px;box-shadow:0 4px 0 #eadfc8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.card{text-align:left;background:#fff;color:#2d2a4a;box-shadow:0 4px 0 #eadfc8}
+.card small{display:block;font-weight:400;font-size:15px;margin-top:4px}
+.stars{color:#f2a900;font-size:22px;display:block;margin-top:6px}
+.talk{display:flex;gap:16px;align-items:center}.talk img{width:150px;height:150px;object-fit:contain;flex:none}
+#staff{padding:4px;overflow:hidden}#staff svg{width:100%;height:auto;display:block}
+.coach{display:flex;align-items:center;justify-content:center;gap:18px;height:112px}
+.coach img{height:108px;width:108px;object-fit:contain}
+#big{font-size:50px;font-weight:800;min-width:80px;text-align:center}#msg{font-size:20px;min-width:260px}
+#keys{position:relative;display:flex;height:170px;user-select:none;-webkit-user-select:none}
+.w{flex:1;background:#fff;border:2px solid #2d2a4a;border-radius:0 0 10px 10px;margin:0 1px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;font-size:17px;touch-action:manipulation}
+.b{position:absolute;top:0;height:58%;background:#2d2a4a;border-radius:0 0 7px 7px;pointer-events:none}
+.w.target{background:#ffd34d}.w.good{background:#6fdc8c}.w.bad{background:#ff9b9b}
+#meter{height:14px;background:#e9e6fb;border-radius:8px;overflow:hidden}#level{height:100%;width:0;background:#6fdc8c}
+#sections{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+#parent{margin-bottom:16px}details .row{margin-top:10px}summary{font-size:18px;font-weight:700;padding:6px 0}.day{text-align:center;min-width:34px;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <div class="talk"><img data-img="base" alt="음표 친구"><div><h1>도레미 피아노 연습</h1><p>iPad를 피아노 위에 올려 두고 나랑 같이 쳐 보자!</p>
+  <div class="row"><button id="micBtn">🎤 마이크 켜기</button><button class="sub" id="reviewBtn">⏱ 5분 복습</button></div><p id="micState">마이크가 꺼져 있어요. 화면 건반으로도 연습할 수 있어요.</p></div></div>
+  <div class="panel" id="check" hidden><p>마이크 점검: 피아노를 아무 음이나 쳐 보세요. <b id="heard">–</b></p><div id="meter"><div id="level"></div></div></div>
+  <div class="panel"><div class="row" id="week"></div></div>
+  <h2>🎹 기초 단계</h2><div id="lessons" class="grid"></div>
+  <h2>🎵 찬송가·명곡</h2><div id="hymns" class="grid"></div>
+  <details class="panel"><summary>보호자 설정</summary><div class="row" id="who"><b>누가 연습해요?</b></div><div class="row" id="hint"><b>힌트</b></div><div class="row" id="noise"><b>주변 소리</b></div><div class="row" id="lock"><b>단계</b></div></details>
+</section>
+<section id="intro" hidden>
+  <button class="sub" data-home>← 처음으로</button>
+  <div class="panel talk"><img data-img="think" alt=""><div><h2 id="introTitle"></h2><div id="tips"></div></div></div>
+  <div class="row center" style="margin-top:18px"><button id="s1">① 듣기</button><button id="s2">② 한 음씩 따라 치기</button><button id="s3">③ 이어서 연주</button><button class="sub" id="s4">④ 박자 놀이</button></div>
+  <div class="row center" style="margin-top:14px" id="speeds"><b>③④의 빠르기</b></div>
+</section>
+<section id="play" hidden>
+  <div class="row between"><button class="sub" id="back">← 그만하기</button><b id="title"></b><span id="count"></span></div>
+  <div class="panel" id="staff"></div>
+  <div class="coach"><img id="face" data-img="base" alt=""><div id="big"></div><div id="msg" aria-live="polite"></div></div>
+  <div id="keys"></div>
+  <div class="row between" style="margin-top:10px"><button class="sub" id="demo">🔊 이 음 듣기</button><button class="sub" id="skip">보호자: 맞게 쳤어요 · 넘어가기</button></div>
+</section>
+<section id="done" hidden style="text-align:center">
+  <img id="doneFace" data-img="jump" alt="" style="height:200px"><h1 id="doneTitle"></h1><span class="stars" id="result" style="font-size:56px"></span><p id="summary"></p>
+  <div id="sections"></div>
+  <div class="panel" id="parent"><p>보호자와 함께 확인해요</p><div class="row center"><button class="sub">손 모양이 동그래요</button><button class="sub">손가락 번호를 지켰어요</button><button class="sub">바르게 앉았어요</button></div></div>
+  <div class="row center"><button class="sub" id="again">다시 하기</button><button id="nextStep"></button><button class="sub" data-home>처음으로</button></div>
+</section>
+</main>
+<script>
+/*PITCH-START*///__PITCH__/*PITCH-END*/
+const IMG={/*__IMG__*/};
+const $=id=>document.getElementById(id);
+const setImg=(el,k)=>{el.src=IMG[k]};
+document.querySelectorAll('[data-img]').forEach(e=>setImg(e,e.dataset.img));
+const NAMES={0:'도',2:'레',4:'미',5:'파',7:'솔',9:'라',11:'시'};
+const R={C:60,D:62,E:64,F:65,G:67,A:69,B:71};
+// 표기: 음이름, ^ 한 옥타브 위, _ 아래, :길이(박)
+const seq=(s,hand)=>s.trim().split(/\s+/).map(t=>{const [p,l]=t.split(':');const o=p.includes('^')?12:p.includes('_')?-12:0;return{m:R[p[0]]+o-(hand==='L'?12:0),len:l?+l:/2$/.test(p)?2:1,hand}});
+const L=(id,name,desc,hand,s,tips)=>({id,name,desc,hand,notes:seq(s,hand),tips});
+const LESSONS=[
+ L('c','1. 도를 찾아요','가운데 도 · 오른손 엄지','R','C C C C',['검은 건반이 <b>2개</b> 모인 곳을 찾아요.','그 바로 <b>왼쪽</b> 흰 건반이 <b>도</b>예요.','오른손 <b>1번(엄지)</b>으로 눌러요.']),
+ L('r1','2. 도 레 미','오른손 1·2·3번','R','C D E D C D E E C2',['손가락 번호는 엄지가 1, 검지가 2, 가운데가 3이에요.','손은 달걀을 쥔 것처럼 동그랗게!','속이 빈 음표는 <b>두 박</b> 동안 길게 눌러요.']),
+ L('r2','3. 도부터 솔까지','오른손 다섯 손가락','R','C D E F G2 G F E D C2',['도 레 미 파 솔에 손가락 1 2 3 4 5를 하나씩 올려요.','손목은 가만히, 손가락만 움직여요.']),
+ L('l1','4. 왼손 도 레 미','한 옥타브 아래 · 5·4·3번','L','C D E D C D E E C2',['왼손은 가운데 도보다 <b>아래(왼쪽)</b> 도에서 시작해요.','왼손 도는 <b>5번(새끼손가락)</b>이에요.']),
+ L('l2','5. 왼손 도부터 솔','왼손 다섯 손가락','L','C D E F G2 G F E D C2',['도 레 미 파 솔에 손가락 5 4 3 2 1을 올려요.','천천히, 한 음씩 또렷하게!']),
+ L('s1','6. 비행기','오른손 선율','R','E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C2',['같은 음이 이어지면 건반에서 손을 살짝 뗐다가 다시 눌러요.']),
+ L('s2','7. 환희의 송가','베토벤 선율 앞부분','R','E E F G G F E D C C D E E D D2',['먼저 듣고, 마음속으로 따라 불러 봐요.'])
+];
+const H=(id,name,desc,s)=>({...L(id,name,desc,'R',s,['먼저 ① 듣기로 가락을 익혀요.','손가락 번호는 선생님이나 보호자와 함께 정해요.','구간별로 나눠 연습해도 좋아요.']),hymn:true});
+const HYMNS=[
+ H('h1','예수 사랑하심을','브래드버리 · 1절 가락','G E E D E G G:2 A A C^ A A G G:2 G E E D E G G:2 A A G C E D C:2'),
+ H('h2','예수 사랑하심을 (후렴 포함)','도~높은 도','G E E D E G G:2 A A C^ A A G G:2 G E E D E G G:2 A A G C E D C:2 G:2 E G A C^:3 G:2 E C E D:3 G:2 E G A C^:2 A G C E D C:4'),
+ H('h3','만복의 근원 하나님','옛 100편 선율 · 낮은 솔까지','C:2 C B_ A_ G_ C:2 D:2 E:2 E:2 E E D C F:2 E:2 D:2 C:2 D E D C A_:2 B_:2 C:2 G:2 E:2 C:2 D F E:2 D:2 C:4'),
+ H('h4','기쁘다 구주 오셨네','앞부분 · 쉬운 리듬','C^ B:0.5 A:0.5 G:1.5 F:0.5 E D C:1.5 G:0.5 A:1.5 A:0.5 B:1.5 B:0.5 C^:3'),
+ H('h5','나 같은 죄인 살리신','Amazing Grace 앞부분','C F:2 A:0.5 F:0.5 A:2 G F:2 D C:2 C F:2 A:0.5 F:0.5 A:2 G C^:3'),
+ {...LESSONS[6],id:'h6',name:'환희의 송가',desc:'베토벤 선율 앞부분',hymn:true}
+];
+const ALL=LESSONS.concat(HYMNS);
+const finger=n=>{const i=[0,2,4,5,7].indexOf(n.m%12);return n.hand==='R'?i+1:5-i};
+const BPM=72, PX=100, LINE=200, SEC=8;
+let who=1;try{who=+localStorage.getItem('doremi-who')||1}catch(e){}
+const fresh=()=>({stars:{},miss:{},speed:75,hint:1,days:{},openAll:false,noisy:false});
+let save;
+function load(){save=fresh();try{const v=JSON.parse(localStorage.getItem('doremi3-'+who)||(who===1&&localStorage.getItem('doremi2'))||'null');if(v)Object.assign(save,v)}catch(e){}}
+const store=()=>{try{localStorage.setItem('doremi3-'+who,JSON.stringify(save))}catch(e){}};
+load();
+const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function show(id){['home','intro','play','done'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+function card(l,open){
+  const b=document.createElement('button');b.className='card';b.disabled=!open;
+  b.innerHTML=l.name+'<small>'+l.desc+'</small><span class="stars">'+(open?starText(save.stars[l.id]||0):'🔒')+'</span>';
+  b.onclick=()=>openIntro(l);return b;
+}
+function chips(id,items,cur,set){const box=$(id);box.querySelectorAll('button').forEach(b=>b.remove());
+  items.forEach(([v,t])=>{const b=document.createElement('button');b.className=cur===v?'on':'sub';b.textContent=t;b.onclick=()=>{set(v);store();renderHome()};box.appendChild(b)})}
+function renderHome(){
+  $('lessons').innerHTML='';$('hymns').innerHTML='';
+  LESSONS.forEach((l,i)=>$('lessons').appendChild(card(l,save.openAll||i===0||!!save.stars[LESSONS[i-1].id])));
+  HYMNS.forEach(l=>$('hymns').appendChild(card(l,true)));
+  $('reviewBtn').disabled=!ALL.some(l=>save.stars[l.id]);
+  chips('who',[[1,'🐣 아이 1'],[2,'🐰 아이 2'],[3,'🐻 아이 3']],who,v=>{store();who=v;try{localStorage.setItem('doremi-who',v)}catch(e){}load()});
+  chips('hint',[[1,'쉬움: 건반+계이름'],[2,'보통: 계이름만'],[3,'악보 읽기']],save.hint,v=>save.hint=v);
+  chips('noise',[[false,'조용한 곳'],[true,'시끄러운 곳']],save.noisy,v=>save.noisy=v);
+  chips('lock',[[false,'순서대로 열기'],[true,'모두 열기']],save.openAll,v=>save.openAll=v);
+  const now=new Date();let html='';
+  for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);html+=`<span class="day">${'일월화수목금토'[d.getDay()]}<br>${save.days[dayKey(d)]?'⭐':'·'}</span>`}
+  const min=Math.floor((save.days[dayKey(now)]||0)/60);
+  $('week').innerHTML=html+`<span>오늘 ${min}분 / 목표 10분${min>=10?' 🎉':''}</span>`;
+}
+let lesson=null;
+function openIntro(l){$('keys').dataset.h='';stop();lesson=l;$('introTitle').textContent=l.name;$('tips').innerHTML=l.tips.map(t=>'<p>'+t+'</p>').join('');speeds();show('intro')}
+function speeds(){
+  const box=$('speeds');box.querySelectorAll('button').forEach(b=>b.remove());
+  [50,60,75,90,100].forEach(v=>{const b=document.createElement('button');b.className=save.speed===v?'on':'sub';b.textContent=v+'%';b.onclick=()=>{save.speed=v;store();speeds()};box.appendChild(b)});
+}
+// S: 현재 연습 상태
+let S=null,raf=0,timers=[];
+function stop(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];S=null}
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function begin(mode,notes,title){
+  stop();let beat=0;
+  const list=notes.map(n=>{const o={...n,beat,res:null};beat+=n.len;return o});
+  S={start:Date.now(),mode,notes:list,idx:0,wrong:0,skipped:0,locked:false,title,total:beat,args:[mode,notes,title]};
+  S.beatMs=60000/(BPM*(mode==='play'||mode==='rhythm'?save.speed:75)/100);
+  $('title').textContent=title+' · '+{listen:'① 듣기',wait:'② 한 음씩',play:'③ 이어서 연주 '+save.speed+'%',rhythm:'④ 박자 놀이 '+save.speed+'%',review:'5분 복습'}[mode];
+  $('skip').hidden=!(mode==='wait'||mode==='review');$('demo').hidden=$('skip').hidden;
+  resetJudge();show('play');buildStaff();setHand(list[0].hand);setImg($('face'),'base');
+  if(mode==='wait'||mode==='review'){if(mode==='review')S.end=performance.now()+300000;focus();if(mode==='review')tickReview()}
+  else{
+    const lead=4*S.beatMs;S.t0=performance.now()+lead;
+    $('msg').textContent=mode==='listen'?'잘 들어 보세요':mode==='rhythm'?'아무 건반이나! 박자만 맞춰요':'주황 선에 닿을 때 쳐요';
+    if(mode==='listen')list.forEach((n,i)=>later(()=>{S.idx=i;mark(n);tone(n.m,n.len*S.beatMs/1000*.9)},lead+n.beat*S.beatMs));
+    frame();
+  }
+}
+const white=m=>m%12 in NAMES;
+function setHand(h){
+  const ms=S.notes.filter(n=>n.hand===h).map(n=>n.m),base=h==='L'?48:60;
+  const lo=Math.min(base,...ms),hi=Math.max(base+12,...ms),key=h+lo+'-'+hi+'-'+save.hint,k=$('keys');
+  if(k.dataset.h===key)return;k.dataset.h=key;k.innerHTML='';
+  const w=[];for(let m=lo;m<=hi;m++)if(white(m))w.push(m);
+  w.forEach(m=>{const e=document.createElement('div');e.className='w';e.dataset.m=m;e.textContent=save.hint<3||m%12===0?NAMES[m%12]:'';
+    e.onpointerdown=()=>{tone(m,.4);judge(m,false)};k.appendChild(e)});
+  w.slice(0,-1).forEach((m,i)=>{if(w[i+1]-m!==2)return;const e=document.createElement('div');e.className='b';const u=100/w.length;e.style.width=u*.6+'%';e.style.left=(i+1)*u-u*.3+'%';k.appendChild(e)});
+}
+const step=m=>({0:0,2:1,4:2,5:3,7:4,9:5,11:6})[m%12]+(Math.floor(m/12)-5)*7;
+const noteY=n=>n.hand==='L'?40+(-2-step(n.m))*10:40+(10-step(n.m))*10;
+function buildStaff(){
+  let s='<svg viewBox="0 0 900 215" role="img" aria-label="흐르는 악보">';
+  for(let i=0;i<5;i++)s+=`<line x1="0" x2="900" y1="${40+i*20}" y2="${40+i*20}" stroke="#8883a8" stroke-width="2"/>`;
+  s+=`<rect x="${LINE-22}" y="14" width="44" height="152" rx="12" fill="#ffd34d" opacity=".28"/><line x1="${LINE}" x2="${LINE}" y1="14" y2="166" stroke="#e07b00" stroke-width="3"/><g id="roll">`;
+  S.notes.forEach((n,i)=>{
+    const x=n.beat*PX,cy=noteY(n);
+    s+=`<g id="n${i}" color="#2d2a4a">`;
+    if(cy>=140)for(let v=140;v<=cy;v+=20)s+=`<line x1="${x-22}" x2="${x+22}" y1="${v}" y2="${v}" stroke="#8883a8" stroke-width="2"/>`;
+    const up=cy>80,sx=x+(up?12:-12),ty=cy+(up?-58:58);
+    s+=`<ellipse cx="${x}" cy="${cy}" rx="13" ry="9.5" fill="${n.len>=2?'#fff':'currentColor'}" stroke="currentColor" stroke-width="4"/>`;
+    if(n.len<4)s+=`<line x1="${sx}" x2="${sx}" y1="${cy}" y2="${ty}" stroke="currentColor" stroke-width="3"/>`;
+    if(n.len<1)s+=`<path d="M${sx} ${ty} q16 ${up?12:-12} 10 ${up?30:-30}" fill="none" stroke="currentColor" stroke-width="4"/>`;
+    if(n.len===1.5||n.len===3)s+=`<circle cx="${x+22}" cy="${cy-5}" r="4" fill="currentColor"/>`;
+    if(save.hint<3)s+=`<text x="${x}" y="209" text-anchor="middle" font-size="21" font-weight="700" fill="currentColor">${NAMES[n.m%12]}</text>`;
+    s+='</g>';
+  });
+  s+='</g><rect x="0" y="0" width="112" height="215" fill="#fff"/>';
+  for(let i=0;i<5;i++)s+=`<line x1="10" x2="112" y1="${40+i*20}" y2="${40+i*20}" stroke="#8883a8" stroke-width="2"/>`;
+  s+='<text id="clef" x="20" fill="#2d2a4a"></text></svg>';
+  $('staff').innerHTML=s;scroll(S.mode==='wait'||S.mode==='review'?0:-4);
+}
+function clef(h){const c=$('clef');c.textContent=h==='L'?'𝄢':'𝄞';c.setAttribute('y',h==='L'?103:118);c.setAttribute('font-size',h==='L'?82:96)}
+function scroll(beat){$('roll').setAttribute('transform',`translate(${LINE-beat*PX},0)`);S.view=beat}
+const paint=(i,c)=>$('n'+i).setAttribute('color',c);
+function mark(n){
+  setHand(n.hand);clef(n.hand);$('big').textContent=S.mode==='rhythm'?'👏':save.hint<3?NAMES[n.m%12]:'?';$('count').textContent=(S.idx+1)+' / '+S.notes.length;
+  document.querySelectorAll('.w').forEach(e=>e.className='w'+(+e.dataset.m===n.m&&save.hint===1?' target':''));
+}
+function slide(to){ // 다음 음이 판정선까지 흘러옴
+  cancelAnimationFrame(raf);const from=S.view,t=performance.now(),me=S;
+  (function a(){if(S!==me)return;const p=Math.min(1,(performance.now()-t)/280);scroll(from+(to-from)*p);if(p<1)raf=requestAnimationFrame(a)})();
+}
+function focus(){
+  const n=S.notes[S.idx];mark(n);paint(S.idx,'#e07b00');slide(n.beat);setImg($('face'),'base');
+  $('msg').textContent=(lesson&&lesson.hymn||S.mode==='review'&&!(finger(n)>=1)?'악보를 보고 쳐 봐':(n.hand==='R'?'오른손 ':'왼손 ')+finger(n)+'번 손가락')+(n.len>1?' · 길게':'');
+}
+function tickReview(){
+  if(!S||S.mode!=='review')return;const left=Math.max(0,Math.ceil((S.end-performance.now())/1000));
+  if(!left){finish();return}
+  $('title').textContent='5분 복습 · 남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');later(tickReview,1000);
+}
+function frame(){
+  if(!S)return;const now=performance.now(),b=(now-S.t0)/S.beatMs;scroll(b);
+  if(b<0){$('big').textContent=Math.ceil(-b);$('count').textContent='준비';clef(S.notes[0].hand)}
+  else if(S.mode==='play'||S.mode==='rhythm'){
+    S.notes.forEach((n,i)=>{if(!n.res&&now-(S.t0+n.beat*S.beatMs)>700){n.res='miss';paint(i,'#d9534f');save.miss[n.hand+n.m]=(save.miss[n.hand+n.m]||0)+1;setImg($('face'),'think');$('msg').textContent='괜찮아, 다음 음!'}});
+    const i=S.notes.findIndex(n=>!n.res&&n.beat>=b-.5);if(i>=0){S.idx=i;mark(S.notes[i])}
+  }
+  if(b>S.total+1){finish();return}
+  raf=requestAnimationFrame(frame);
+}
+function flash(m,c){const e=document.querySelector(`.w[data-m="${m}"]`);if(e){e.classList.add(c);setTimeout(()=>e.classList.remove(c),300)}}
+function judge(m,fromMic){
+  if(!S||$('play').hidden||S.locked||S.mode==='listen')return;
+  if(S.mode==='play'||S.mode==='rhythm'){
+    const t=performance.now()-(fromMic?150:0); // 마이크 인식 지연 보정(추정값)
+    let best=-1,bd=1e9;
+    S.notes.forEach((n,i)=>{if(n.res)return;const d=t-(S.t0+n.beat*S.beatMs);if((S.mode==='rhythm'||n.m===m)&&Math.abs(d)<Math.abs(bd)){best=i;bd=d}});
+    if(best>=0&&Math.abs(bd)<=500){const n=S.notes[best],good=Math.abs(bd)<=250;n.res=good?'good':'ok';paint(best,good?'#2f9e57':'#3b82c4');flash(m,'good');setImg($('face'),good?'jump':'cheer');$('msg').textContent=good?'딱 맞았어! 🎵':bd<0?'조금 빨랐어':'조금 늦었어'}
+    else if(t>S.t0-500){S.wrong+=fromMic?.4:1;flash(m,'bad');setImg($('face'),'think');$('msg').textContent='노란 건반을 보고 쳐 봐'}
+    return;
+  }
+  const n=S.notes[S.idx];
+  if(m===n.m){S.locked=true;flash(m,'good');paint(S.idx,'#2f9e57');setImg($('face'),'cheer');$('msg').textContent='좋아요! 👏';later(next,380)}
+  else{S.wrong++;save.miss[n.hand+n.m]=(save.miss[n.hand+n.m]||0)+1;flash(m,'bad');setImg($('face'),'think');
+    $('msg').textContent=m%12===n.m%12?(m<n.m?'이름은 같아! 더 높은 곳에서':'이름은 같아! 더 낮은 곳에서'):(m<n.m?'조금 더 오른쪽 건반 →':'← 조금 더 왼쪽 건반')}
+}
+function next(){
+  S.locked=false;S.idx++;
+  if(S.idx<S.notes.length)focus();else finish();
+}
+const points=n=>n.res==='good'?1:n.res==='ok'?.7:0;
+const rate=p=>p>=.85?3:p>=.6?2:p>=.3?1:0;
+function finish(){
+  const d=S;stop();const total=d.notes.length;let s=0,title='참 잘했어요!',sum='',btn=null;
+  $('sections').innerHTML='';$('result').textContent='';
+  if(d.mode==='listen'){title='잘 들었어요';sum='이제 한 음씩 따라 쳐 볼까요?';btn=['② 따라 치기',()=>begin('wait',lesson.notes,lesson.name)]}
+  else if(d.mode==='wait'){
+    sum=`음 ${total}개 · 다시 친 횟수 ${d.wrong}번 · 넘어간 음 ${d.skipped}개`;
+    if(d.skipped<=total/2){save.stars[lesson.id]=Math.max(save.stars[lesson.id]||0,1);s=1}
+    btn=['③ 이어서 연주',()=>begin('play',lesson.notes,lesson.name)];
+  }else if(d.mode==='play'||d.mode==='rhythm'){
+    const p=Math.max(0,d.notes.reduce((a,n)=>a+points(n),0)-d.wrong*.25)/total;s=rate(p);
+    title=s>=2?'참 잘했어요!':'조금만 더 해 보자!';
+    sum=`딱 맞음 ${d.notes.filter(n=>n.res==='good').length} · 살짝 어긋남 ${d.notes.filter(n=>n.res==='ok').length} · 놓침 ${d.notes.filter(n=>n.res==='miss').length} · 다른 소리 ${Math.round(d.wrong)}`;
+    if(d.mode==='play'&&s&&total===lesson.notes.length)save.stars[lesson.id]=Math.max(save.stars[lesson.id]||0,s); // 구간 연습은 제외
+    // 구간별 별점 (전체 곡을 연주했을 때와 구간 연습 모두)
+    const count=Math.ceil(total/SEC);
+    if(count>1)for(let k=0;k<count;k++){const part=d.notes.slice(k*SEC,(k+1)*SEC),r=rate(part.reduce((a,n)=>a+points(n),0)/part.length);
+      const b=document.createElement('button');b.className='sub';b.innerHTML=`${k+1}구간 다시<span class="stars">${starText(r)}</span>`;
+      b.onclick=()=>begin(d.mode,part.map(({m,len,hand})=>({m,len,hand})),lesson.name+' '+(k+1)+'구간');$('sections').appendChild(b)}
+    btn=['② 천천히 다시',()=>begin('wait',lesson.notes,lesson.name)];
+  }else{title='복습 끝!';sum=`${d.idx}개의 음을 연습했고, 다시 친 횟수는 ${d.wrong}번이에요.`}
+  store();$('doneTitle').textContent=title;$('summary').textContent=sum;
+  $('result').textContent=['play','wait','rhythm'].includes(d.mode)?starText(s):'';
+  if(d.mode!=='listen')sticker(d);
+  $('parent').hidden=d.mode==='listen';$('parent').querySelectorAll('button').forEach(b=>b.className='sub');
+  setImg($('doneFace'),d.mode==='play'&&s<2?'think':d.mode==='listen'?'cheer':'jump');
+  $('nextStep').hidden=!btn;if(btn){$('nextStep').textContent=btn[0];$('nextStep').onclick=btn[1]}
+  $('again').onclick=()=>d.mode==='review'?review():begin(...d.args);
+  renderHome();show('done');
+}
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function sticker(d){const k=dayKey(new Date());save.days[k]=(save.days[k]||0)+Math.min(600,(Date.now()-d.start)/1000);store()}
+function review(){
+  const pool=ALL.filter(l=>save.stars[l.id]).flatMap(l=>l.notes);if(!pool.length)return;
+  const weighted=pool.flatMap(n=>Array(1+Math.min(5,save.miss[n.hand+n.m]||0)).fill(n));
+  const picks=[];while(picks.length<300){const n=weighted[Math.random()*weighted.length|0];const p=picks[picks.length-1];if(!p||p.m!==n.m||weighted.every(w=>w.m===n.m))picks.push({m:n.m,len:1,hand:n.hand})}
+  begin('review',picks,'복습');
+}
+let ac=null,analyser=null,buf=null,muteUntil=0;
+function audio(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac}
+function tone(m,dur){
+  const c=audio(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);
+  g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur);
+  muteUntil=Math.max(muteUntil,performance.now()+dur*1000+150); // 앱 소리는 판정하지 않음
+}
+// 새로 친 소리(음량 상승 또는 음 변화)만, 같은 음이 3번 연속 잡히면 한 번 판정
+const gate=()=>save.noisy?0.02:0.008;
+let hist=[],armed=true,last=null,floor=1;
+function resetJudge(){hist=[];armed=false;last=null;floor=1}
+function feed(freq,rms){
+  if(rms<gate()){armed=true;last=null;hist=[];floor=rms;return}
+  if(rms>floor*1.6&&rms>gate()*1.8){armed=true;last=null;hist=[];floor=rms}
+  floor=Math.min(floor,rms);
+  if(!freq){hist=[];return}
+  const x=toMidi(freq),m=Math.round(x);
+  if(Math.abs(x-m)>0.45){hist=[];return}
+  hist.push(m);if(hist.length>3)hist.shift();
+  if(hist.length<3||!hist.every(v=>v===m))return;
+  if(armed||(last!==null&&m!==last)){armed=false;last=m;floor=rms;return m}
+}
+function loop(){
+  analyser.getFloatTimeDomainData(buf);const r=detectPitch(buf,ac.sampleRate);
+  if(performance.now()<muteUntil)resetJudge();
+  else{$('level').style.width=Math.min(100,r.rms*600)+'%';const m=feed(r.freq,r.rms);
+    if(m!==undefined){$('heard').textContent='들린 음: '+['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'][m%12]+(Math.floor(m/12)-1);judge(m,true)}}
+  setTimeout(loop,30);
+}
+$('micBtn').onclick=async()=>{
+  try{audio();
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    analyser=ac.createAnalyser();analyser.fftSize=4096;buf=new Float32Array(analyser.fftSize);ac.createMediaStreamSource(st).connect(analyser);
+    $('micBtn').disabled=true;$('micState').textContent='마이크가 켜졌어요 ✅';$('check').hidden=false;loop();
+  }catch(e){$('micState').textContent='마이크를 켤 수 없어요. https 주소인지, 마이크 권한을 허용했는지 확인해 주세요. ('+e.name+')'}
+};
+$('s1').onclick=()=>begin('listen',lesson.notes,lesson.name);
+$('s2').onclick=()=>begin('wait',lesson.notes,lesson.name);
+$('s4').onclick=()=>begin('rhythm',lesson.notes,lesson.name);
+$('s3').onclick=()=>begin('play',lesson.notes,lesson.name);
+$('reviewBtn').onclick=review;
+$('parent').querySelectorAll('button').forEach(b=>b.onclick=()=>b.className=b.className==='on'?'sub':'on');
+$('demo').onclick=()=>S&&tone(S.notes[S.idx].m,.8);
+$('skip').onclick=()=>{if(!S||S.locked)return;S.skipped++;next()};
+const home=()=>{stop();renderHome();show('home')};
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
+$('back').onclick=()=>{if(S&&S.mode==='review')finish();else if(lesson)openIntro(lesson);else home()};
+renderHome();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
