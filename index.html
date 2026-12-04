@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:default}
 .w{flex:1;background:#fff;border:2px solid #2d2a4a;border-radius:0 0 10px 10px;margin:0 1px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;font-size:17px;touch-action:manipulation}
 .b{position:absolute;top:0;height:58%;background:#2d2a4a;border-radius:0 0 7px 7px;pointer-events:none}
 .w.target{background:#ffd34d}.w.good{background:#6fdc8c}.w.bad{background:#ff9b9b}
-#meter{height:14px;background:#e9e6fb;border-radius:8px;overflow:hidden}#level{height:100%;width:0;background:#6fdc8c}
+#meter,.meter{height:14px;background:#e9e6fb;border-radius:8px;overflow:hidden}#level,#badgeLevel{height:100%;width:0;background:#6fdc8c}#micBadge{margin-bottom:10px;padding:8px 14px}#micNum{font-size:13px;opacity:.7}#badgeMeter{flex:1;min-width:260px}#micBadge button{padding:8px 14px}
 #sections{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 #parent{margin-bottom:16px}details .row{margin-top:10px}summary{font-size:18px;font-weight:700;padding:6px 0}.day{text-align:center;min-width:34px;font-size:16px}
 [hidden]{display:none!important}
@@ -40,13 +40,13 @@ button:disabled{opacity:.4;cursor:default}
 <body>
 <main>
 <section id="home">
-  <div class="talk"><img data-img="base" alt="음표 친구"><div><h1>도레미 피아노 연습</h1><p>iPad를 피아노 위에 올려 두고 나랑 같이 쳐 보자!</p>
+  <div class="talk"><img data-img="base" alt="음표 친구"><div><h1>도레미 피아노 연습</h1><p>(v3.2) iPad를 피아노 위에 올려 두고 나랑 같이 쳐 보자!</p>
   <div class="row"><button id="micBtn">🎤 마이크 켜기</button><button class="sub" id="reviewBtn">⏱ 5분 복습</button></div><p id="micState">마이크가 꺼져 있어요. 화면 건반으로도 연습할 수 있어요.</p></div></div>
   <div class="panel" id="check" hidden><p>마이크 점검: 피아노를 아무 음이나 쳐 보세요. <b id="heard">–</b></p><div id="meter"><div id="level"></div></div></div>
   <div class="panel"><div class="row" id="week"></div></div>
   <h2>🎹 기초 단계</h2><div id="lessons" class="grid"></div>
   <h2>🎵 찬송가·명곡</h2><div id="hymns" class="grid"></div>
-  <details class="panel"><summary>보호자 설정</summary><div class="row" id="who"><b>누가 연습해요?</b></div><div class="row" id="hint"><b>힌트</b></div><div class="row" id="noise"><b>주변 소리</b></div><div class="row" id="lock"><b>단계</b></div></details>
+  <details class="panel"><summary>보호자 설정</summary><div class="row" id="who"><b>누가 연습해요?</b></div><div class="row" id="hint"><b>힌트</b></div><div class="row" id="noise"><b>마이크 감도</b></div><div class="row" id="lock"><b>단계</b></div></details>
 </section>
 <section id="intro" hidden>
   <button class="sub" data-home>← 처음으로</button>
@@ -58,6 +58,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="row between"><button class="sub" id="back">← 그만하기</button><b id="title"></b><span id="count"></span></div>
   <div class="panel" id="staff"></div>
   <div class="coach"><img id="face" data-img="base" alt=""><div id="big"></div><div id="msg" aria-live="polite"></div></div>
+  <div class="panel" id="micBadge"><div class="row"><button id="badgeBtn">🎤 마이크 켜기</button><b id="micText">마이크가 꺼져 있어요</b><div id="badgeMeter" hidden><div class="meter"><div id="badgeLevel"></div></div><small id="micNum"></small></div></div></div>
   <div id="keys"></div>
   <div class="row between" style="margin-top:10px"><button class="sub" id="demo">🔊 이 음 듣기</button><button class="sub" id="skip">보호자: 맞게 쳤어요 · 넘어가기</button></div>
 </section>
@@ -73,7 +74,7 @@ button:disabled{opacity:.4;cursor:default}
 function detectPitch(buf, sr){
   let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i];
   rms=Math.sqrt(rms/buf.length);
-  if(rms<0.008) return {freq:0,rms};
+  if(rms<0.0004) return {freq:0,rms};
   const maxTau=Math.floor(sr/90), minTau=Math.floor(sr/1000), W=buf.length-maxTau;
   const d=new Float32Array(maxTau+1); let sum=0; d[0]=1;
   for(let t=1;t<=maxTau;t++){
@@ -143,7 +144,7 @@ function renderHome(){
   $('reviewBtn').disabled=!ALL.some(l=>save.stars[l.id]);
   chips('who',[[1,'🐣 아이 1'],[2,'🐰 아이 2'],[3,'🐻 아이 3']],who,v=>{store();who=v;try{localStorage.setItem('doremi-who',v)}catch(e){}load()});
   chips('hint',[[1,'쉬움: 건반+계이름'],[2,'보통: 계이름만'],[3,'악보 읽기']],save.hint,v=>save.hint=v);
-  chips('noise',[[false,'조용한 곳'],[true,'시끄러운 곳']],save.noisy,v=>save.noisy=v);
+  chips('noise',[[false,'보통'],['high','작은 소리도 듣기'],[true,'시끄러운 곳']],save.noisy,v=>save.noisy=v);
   chips('lock',[[false,'순서대로 열기'],[true,'모두 열기']],save.openAll,v=>save.openAll=v);
   const now=new Date();let html='';
   for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);html+=`<span class="day">${'일월화수목금토'[d.getDay()]}<br>${save.days[dayKey(d)]?'⭐':'·'}</span>`}
@@ -308,7 +309,9 @@ function tone(m,dur){
   muteUntil=Math.max(muteUntil,performance.now()+dur*1000+150); // 앱 소리는 판정하지 않음
 }
 // 새로 친 소리(음량 상승 또는 음 변화)만, 같은 음이 3번 연속 잡히면 한 번 판정
-const gate=()=>save.noisy?0.02:0.008;
+// 문턱값: iPad는 자동 음량 조절을 끄면 입력이 매우 작음. 주변 소음(noise)에 맞춰 조정
+let noise=0.0006;
+const gate=()=>{const[min,k]=save.noisy==='high'?[0.0006,2]:save.noisy?[0.006,4]:[0.0015,2.5];return Math.max(min,Math.min(0.012,noise*k))};
 let hist=[],armed=true,last=null,floor=1;
 function resetJudge(){hist=[];armed=false;last=null;floor=1}
 function feed(freq,rms){
@@ -322,20 +325,53 @@ function feed(freq,rms){
   if(hist.length<3||!hist.every(v=>v===m))return;
   if(armed||(last!==null&&m!==last)){armed=false;last=m;floor=rms;return m}
 }
+const KEY=['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'];
+let stream=null,source=null,quiet=0,peak=0;
+// 막대는 로그 눈금: 작은 소리도 보이게
+const bar=r=>Math.max(0,Math.min(100,(20*Math.log10(r+1e-6)+70)*2));
+function connect(){
+  analyser=ac.createAnalyser();analyser.fftSize=4096;buf=new Float32Array(analyser.fftSize);
+  source=ac.createMediaStreamSource(stream);const z=ac.createGain();z.gain.value=0;
+  source.connect(analyser);analyser.connect(z);z.connect(ac.destination);
+}
+function micInfo(rms){
+  peak=Math.max(rms,peak*.97);
+  $('level').style.width=$('badgeLevel').style.width=bar(rms)+'%';
+  quiet=rms===0?quiet+1:0;
+  $('micText').textContent=ac.state!=='running'?'마이크가 멈췄어요 → 다시 연결':quiet>60?'소리 신호가 없어요 → 다시 연결':'들린 음: '+$('heard').textContent;
+  $('micNum').textContent=`입력 ${(peak*1000).toFixed(1)} · 기준 ${(gate()*1000).toFixed(1)} · ${ac.sampleRate}Hz · ${ac.state}`;
+}
 function loop(){
-  analyser.getFloatTimeDomainData(buf);const r=detectPitch(buf,ac.sampleRate);
-  if(performance.now()<muteUntil)resetJudge();
-  else{$('level').style.width=Math.min(100,r.rms*600)+'%';const m=feed(r.freq,r.rms);
-    if(m!==undefined){$('heard').textContent='들린 음: '+['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'][m%12]+(Math.floor(m/12)-1);judge(m,true)}}
+  try{
+    analyser.getFloatTimeDomainData(buf);const r=detectPitch(buf,ac.sampleRate);
+    if(performance.now()<muteUntil)resetJudge();
+    else{
+      if(!r.freq)noise=r.rms<noise?r.rms:noise+(Math.min(r.rms,.006)-noise)*.01;
+      const m=feed(r.freq,r.rms);
+      if(m!==undefined){$('heard').textContent=KEY[m%12]+(Math.floor(m/12)-1);judge(m,true)}
+    }
+    micInfo(r.rms);
+  }catch(e){$('micText').textContent='마이크 오류: '+e.message}
   setTimeout(loop,30);
 }
-$('micBtn').onclick=async()=>{
-  try{audio();
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    analyser=ac.createAnalyser();analyser.fftSize=4096;buf=new Float32Array(analyser.fftSize);ac.createMediaStreamSource(st).connect(analyser);
-    $('micBtn').disabled=true;$('micState').textContent='마이크가 켜졌어요 ✅';$('check').hidden=false;loop();
-  }catch(e){$('micState').textContent='마이크를 켤 수 없어요. https 주소인지, 마이크 권한을 허용했는지 확인해 주세요. ('+e.name+')'}
-};
+async function micOn(){
+  try{
+    if(navigator.audioSession)try{navigator.audioSession.type='play-and-record'}catch(e){}
+    audio();
+    if(stream){ // 다시 연결
+      stream.getTracks().forEach(t=>t.stop());source.disconnect();ac.close();ac=null;audio();
+    }
+    const first=!stream;
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,800))]);
+    connect();resetJudge();quiet=0;
+    $('micBtn').disabled=true;$('micState').textContent='마이크가 켜졌어요 ✅';$('check').hidden=false;
+    $('badgeBtn').textContent='다시 연결';$('badgeBtn').className='sub';$('badgeMeter').hidden=false;
+    if(first)loop();
+  }catch(e){$('micState').textContent=$('micText').textContent='마이크를 켤 수 없어요. https 주소인지, 마이크 권한을 허용했는지 확인해 주세요. ('+e.name+')'}
+}
+$('micBtn').onclick=$('badgeBtn').onclick=micOn;
+document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()});
 $('s1').onclick=()=>begin('listen',lesson.notes,lesson.name);
 $('s2').onclick=()=>begin('wait',lesson.notes,lesson.name);
 $('s4').onclick=()=>begin('rhythm',lesson.notes,lesson.name);

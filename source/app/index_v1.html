@@ -59,7 +59,7 @@ button:disabled{opacity:.4;cursor:default}
 function detectPitch(buf, sr){
   let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i];
   rms=Math.sqrt(rms/buf.length);
-  if(rms<0.008) return {freq:0,rms};
+  if(rms<0.0004) return {freq:0,rms};
   const maxTau=Math.floor(sr/90), minTau=Math.floor(sr/1000), W=buf.length-maxTau;
   const d=new Float32Array(maxTau+1); let sum=0; d[0]=1;
   for(let t=1;t<=maxTau;t++){
